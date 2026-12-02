@@ -13,6 +13,21 @@ extension String: GridElement {
     }
 }
 
+extension Int: @retroactive RawRepresentable {}
+extension Int: GridElement {
+    public var rawValue: String {
+        String(self)
+    }
+
+    public init?(rawValue: String) {
+        if let intValue = Int(rawValue) {
+            self = intValue
+        } else {
+            return nil
+        }
+    }
+}
+
 public struct Grid<Element: GridElement> {
     public struct Row {
         var items: [Element]
@@ -23,6 +38,10 @@ public struct Grid<Element: GridElement> {
             items = Array(string)
                 .map(String.init)
                 .compactMap(Element.init(rawValue:))
+        }
+
+        init(repeating element: Element, count: Int) {
+            items = Array(repeating: element, count: count)
         }
 
         public subscript(_ col: Int) -> Element {
@@ -68,7 +87,8 @@ extension Grid {
     }
 
     public subscript(_ row: Int) -> Row {
-        rows[row]
+        get { rows[row] }
+        set { rows[row] = newValue }
     }
 
     public subscript(_ point: Point) -> Element {
@@ -90,3 +110,21 @@ extension Grid: CustomStringConvertible {
     }
 }
 
+extension Grid {
+    public init(
+        repeating element: Element,
+        numberOfRows: Int,
+        numberOfColumns: Int
+    ) {
+        rows = Array(
+            repeating: Row(repeating: element, count: numberOfColumns),
+            count: numberOfRows
+        )
+    }
+}
+
+extension Array where Element: GridElement {
+    public init(_ row: Grid<Element>.Row) {
+        self = row.items
+    }
+}
