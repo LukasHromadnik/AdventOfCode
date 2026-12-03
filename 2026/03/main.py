@@ -6,8 +6,8 @@ def read_file(file: str) -> str:
 
 def solve_forest_part1(forest: list[str]) -> int:
 	number_of_squares = 0
-	for j in range(len(forest)):
-		for i in range(len(forest[0])):
+	for i in range(len(forest)):
+		for j in range(len(forest[0])):
 			if forest[i][j] == "#":
 				remaining_x_axis = len(forest[0]) - j
 				remaining_y_axis = len(forest) - i
@@ -19,54 +19,26 @@ def solve_forest_part1(forest: list[str]) -> int:
 	return number_of_squares
 
 def solve_forest_part2(forest: list[str]) -> int:
-	def index_to_point(index: int) -> (int, int):
-		x = index % len(forest[0])
-		y = index // len(forest)
-		return (x, y)
-	
-	def check_tree_on_index(index: int) -> bool:
-		p = index_to_point(index)
-		return forest[p[0]][p[1]] == "#"
+	if not forest:
+		return 0
 
-	def dist_sq_index(i1, i2):
-		p1 = index_to_point(i1)
-		p2 = index_to_point(i2)
-		return (p1[0] - p2[0]) ** 2 + (p1[1] - p2[1]) ** 2
-	
-	number_of_squares = 0
-	total_number_of_indexes = len(forest) * len(forest[0])
-	for i in range(total_number_of_indexes):
-		if check_tree_on_index(i):
-			
-			for j in range(i + 1, total_number_of_indexes):
-				if check_tree_on_index(j):
-					ij = dist_sq_index(i, j)
-					
-					for m in range(j + 1, total_number_of_indexes):
-						if check_tree_on_index(m):
-							im = dist_sq_index(i, m)
-							jm = dist_sq_index(j, m)
+	count = 0
+	trees = {(r, c) for r, row in enumerate(forest) for c, ch in enumerate(row) if ch == "#"}
 
-							distances = sorted([ij, im, jm])
-							
-							if distances[0] != distances[1] or distances[2] != 2 * distances[0]:
-								continue
-					
-							for n in range(m + 1, total_number_of_indexes):
-								if check_tree_on_index(n):
-									_in = dist_sq_index(i, n)
-									jn = dist_sq_index(j, n)
-									mn = dist_sq_index(m, n)
-									distances = sorted([ij, im, jm, _in, jn, mn])
-									
-									if len({*distances[:4]}) == 1 and len({*distances[4:6]}) == 1:
-										number_of_squares += 1
+	for (r1, c1) in trees:
+		for (r2, c2) in trees:
+			if (r1, c1) == (r2, c2):
+				continue
 
+			# rotate edge vector by 90 degrees to get the other two corners
+			dr, dc = r2 - r1, c2 - c1
+			if (r1 - dc, c1 + dr) in trees and (r2 - dc, c2 + dr) in trees:
+				count += 1
 
-	return number_of_squares
+	# each square is found once from each of its 4 directed edges
+	return count // 4
 
 if __name__ == "__main__":
 	forest = read_file("input.txt").split()
 	print(f"Part 1: {solve_forest_part1(forest)}")
-	# Part 2 is too slow on the real input for now
-	# print(f"Part 2: {solve_forest_part2(forest)}")
+	print(f"Part 2: {solve_forest_part2(forest)}")
