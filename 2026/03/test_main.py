@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from main import solve_forest_part1, solve_forest_part2
+from main import solve_forest
 
 TEST_DIR = Path(__file__).parent / "test"
 
@@ -21,9 +21,9 @@ def cases(part: str) -> list:
 
 @pytest.mark.parametrize(("forest", "expected"), cases("part1"))
 def test_part1(forest: list[str], expected: int) -> None:
-	assert solve_forest_part1(forest) == expected
+	assert solve_forest(forest, axis_aligned=True) == expected
 
 
 @pytest.mark.parametrize(("forest", "expected"), cases("part2"))
 def test_part2(forest: list[str], expected: int) -> None:
-	assert solve_forest_part2(forest) == expected
+	assert solve_forest(forest, axis_aligned=False) == expected
