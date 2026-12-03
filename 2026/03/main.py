@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Callable
 
 def read_file(file: str) -> str:
 	file_path = Path(__file__).parent / file
@@ -18,28 +17,6 @@ def solve_forest_part1(forest: list[str]) -> int:
 						number_of_squares += 1
 
 	return number_of_squares
-
-def test_cases(part: str) -> list[tuple[Path, Path]]:
-	directory = Path(__file__).parent / "test" / part
-	inputs = sorted(directory.glob("input_*.txt"), key=lambda path: int(path.stem.removeprefix("input_")))
-	return [(path, path.with_name(path.name.replace("input_", "output_"))) for path in inputs]
-
-def check_solve_forest(solver: Callable[[list[str]], int], input_path: Path, output_path: Path):
-	forest = input_path.read_text().split()
-	number_of_squares = int(output_path.read_text())
-	solution = solver(forest)
-
-	if solution != number_of_squares:
-		print(f"Incorrect solution ({solution} != {number_of_squares}) in {solver.__name__} for input {input_path.parent.name}/{input_path.name} {forest}")
-		exit(1)
-
-def do_checking():
-	check_part(solve_forest_part1, "part1")
-	check_part(solve_forest_part2, "part2")
-
-def check_part(solver: Callable[[list[str]], int], part: str):
-	for input_path, output_path in test_cases(part):
-		check_solve_forest(solver, input_path, output_path)
 
 def solve_forest_part2(forest: list[str]) -> int:
 	def index_to_point(index: int) -> (int, int):
@@ -89,9 +66,7 @@ def solve_forest_part2(forest: list[str]) -> int:
 	return number_of_squares
 
 if __name__ == "__main__":
-	do_checking()
-
-	# forest_input_path = Path(__file__).parent / "input.txt"
-	# forest = forest_input_path.read_text().split()
-	# number_of_squares = solve_forest_part2(forest)
-	# print(number_of_squares)
+	forest = read_file("input.txt").split()
+	print(f"Part 1: {solve_forest_part1(forest)}")
+	# Part 2 is too slow on the real input for now
+	# print(f"Part 2: {solve_forest_part2(forest)}")

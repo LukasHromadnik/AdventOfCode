@@ -67,3 +67,8 @@ screenshots
 Derived
 Tuist/Dependencies/*
 !Tuist/Dependencies/Lockfiles
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
