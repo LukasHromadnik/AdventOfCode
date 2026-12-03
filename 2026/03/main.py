@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Callable
 
 def read_file(file: str) -> str:
 	file_path = Path(__file__).parent / file
@@ -9,9 +10,8 @@ def solve_forest_part1(forest: list[str]) -> int:
 	for j in range(len(forest)):
 		for i in range(len(forest[0])):
 			if forest[i][j] == "#":
-				# print("hit", i, j)
-				remaining_x_axis = len(forest[0]) - i
-				remaining_y_axis = len(forest) - j
+				remaining_x_axis = len(forest[0]) - j
+				remaining_y_axis = len(forest) - i
 				remaining = min(remaining_x_axis, remaining_y_axis)
 				for shift in range(1, remaining):
 					if forest[i + shift][j] == "#" and forest[i][j + shift] == "#" and forest[i + shift][j + shift] == "#":
@@ -19,22 +19,13 @@ def solve_forest_part1(forest: list[str]) -> int:
 
 	return number_of_squares
 
-def check_solve_forest_part1(test_number: int):
+def check_solve_forest(solver: Callable[[list[str]], int], test_number: int):
 	forest = read_file(f"test/input_{test_number}.txt").split()
 	number_of_squares = int(read_file(f"test/output_{test_number}.txt"))
-	
-	solution = solve_forest_part1(forest)
-	if solution != number_of_squares:
-		print(f"Incorrect solution ({solution} != {number_of_squares}) for input {forest}")
-		exit(1)
+	solution = solver(forest)
 
-def check_solve_forest_part2(test_number: int):
-	forest = read_file(f"test/input_{test_number}.txt").split()
-	number_of_squares = int(read_file(f"test/output_{test_number}.txt"))
-	solution = solve_forest_part2(forest)
-	
 	if solution != number_of_squares:
-		print(f"Incorrect solution ({solution} != {number_of_squares}) for input {forest}")
+		print(f"Incorrect solution ({solution} != {number_of_squares}) in {solver.__name__} for input ({test_number}) {forest}")
 		exit(1)
 
 def do_checking():
@@ -43,15 +34,15 @@ def do_checking():
 
 def check_part1():
 	for i in range(1, 11):
-		check_solve_forest_part1(i)
+		check_solve_forest(solve_forest_part1, i)
 
 def check_part2():
 	for i in range(11, 19):
-		check_solve_forest_part2(i)
+		check_solve_forest(solve_forest_part2, i)
 
 def solve_forest_part2(forest: list[str]) -> int:
 	def index_to_point(index: int) -> (int, int):
-		x = index % len(forest)
+		x = index % len(forest[0])
 		y = index // len(forest)
 		return (x, y)
 	
